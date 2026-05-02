@@ -11,10 +11,11 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.http.impl.client.HttpClients;
 import org.junit.Before;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.test.TestRestTemplate;
+import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.HttpEntity;
@@ -23,6 +24,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 
@@ -33,7 +35,7 @@ public class BaseTests {
 	@Autowired
 	private MessageSource messageSource;
 
-	@Value("${local.server.port}")
+	@LocalServerPort
 	protected int port;
 
 	protected String csrfValue = null;
@@ -65,7 +67,11 @@ public class BaseTests {
 	}
 
 	protected ResponseEntity<String> postPage(String formAction, MultiValueMap<String, String> form) {
-		ResponseEntity<String> page = new TestRestTemplate().exchange("http://localhost:" + this.port + formAction,
+		HttpComponentsClientHttpRequestFactory factory = new HttpComponentsClientHttpRequestFactory(
+				HttpClients.custom().disableRedirectHandling().build());
+		TestRestTemplate noRedirectTemplate = new TestRestTemplate();
+		noRedirectTemplate.getRestTemplate().setRequestFactory(factory);
+		ResponseEntity<String> page = noRedirectTemplate.exchange("http://localhost:" + this.port + formAction,
 				HttpMethod.POST, new HttpEntity<MultiValueMap<String, String>>(form, httpHeaders), String.class);
 		saveCSRFAndCookieValues(page);
 		return page;
