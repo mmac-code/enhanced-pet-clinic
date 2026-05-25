@@ -43,7 +43,7 @@ public class VetController {
 
 	@RequestMapping(method = RequestMethod.GET)
 	public ModelAndView showVets(Model model) {
-		return new ModelAndView("redirect:/vets/list.html", model.asMap());
+		return new ModelAndView("redirect:/vets/list", model.asMap());
 	}
 
 	@RequestMapping(value = "/list", method = RequestMethod.GET)
