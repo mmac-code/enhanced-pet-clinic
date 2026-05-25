@@ -19,9 +19,6 @@ import sample.ui.flow.UsersFlowHandler;
 public class WebFlowConfig extends AbstractFlowConfiguration {
 
 	@Autowired
-	private WebMvcConfig webMvcConfig;
-
-	@Autowired
 	private List<ViewResolver> viewResolvers;
 
 	// @Autowired
@@ -48,8 +45,6 @@ public class WebFlowConfig extends AbstractFlowConfiguration {
 
 	@Bean
 	public MvcViewFactoryCreator mvcViewFactoryCreator() {
-		viewResolvers.add(this.webMvcConfig.ajaxThymeleafViewResolver());
-
 		MvcViewFactoryCreator factoryCreator = new MvcViewFactoryCreator();
 		factoryCreator.setViewResolvers(viewResolvers);
 		factoryCreator.setUseSpringBeanBinding(true);
@@ -61,7 +56,7 @@ public class WebFlowConfig extends AbstractFlowConfiguration {
 	// return new LocalValidatorFactoryBean();
 	// }
 
-	@Bean(name = "users/createUser")
+	@Bean(name = "users")
 	public UsersFlowHandler usersFlowHandler() {
 		return new UsersFlowHandler();
 	}
