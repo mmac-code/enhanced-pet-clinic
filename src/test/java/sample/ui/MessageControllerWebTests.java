@@ -16,17 +16,13 @@
 
 package sample.ui;
 
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.springframework.boot.test.IntegrationTest;
-import org.springframework.boot.test.SpringApplicationConfiguration;
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
-import org.springframework.test.context.web.WebAppConfiguration;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 
@@ -36,10 +32,7 @@ import org.springframework.util.MultiValueMap;
  * @author Biju Kunjummen
  * @author Doo-Hwan, Kwak
  */
-@RunWith(SpringJUnit4ClassRunner.class)
-@SpringApplicationConfiguration(classes = SampleWebUiApplication.class)
-@WebAppConfiguration
-@IntegrationTest("server.port:0")
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 public class MessageControllerWebTests extends BaseTests {
 
 	@Test
@@ -48,7 +41,7 @@ public class MessageControllerWebTests extends BaseTests {
 		page = getPage("http://localhost:" + this.port + "/messages?form");
 
 		String body = page.getBody();
-		assertNotNull("Body was null", body);
+		assertNotNull(body, "Body was null");
 
 		MultiValueMap<String, String> form = new LinkedMultiValueMap<String, String>();
 		form.set("summary", "summary");
@@ -60,13 +53,13 @@ public class MessageControllerWebTests extends BaseTests {
 		page = postPage(formAction, form);
 		body = page.getBody();
 
-		assertTrue("Error creating message.", body == null || body.contains("alert alert-danger"));
-		assertTrue("Status was not FOUND (redirect), means message was not created properly.",
-				page.getStatusCode() == HttpStatus.FOUND);
+		assertTrue(body == null || body.contains("alert alert-danger"), "Error creating message.");
+		assertTrue(page.getStatusCode() == HttpStatus.FOUND,
+				"Status was not FOUND (redirect), means message was not created properly.");
 
 		page = getPage(page.getHeaders().getLocation());
 
 		body = page.getBody();
-		assertTrue("Error creating message.", body.contains("Successfully created a new message"));
+		assertTrue(body.contains("Successfully created a new message"), "Error creating message.");
 	}
 }

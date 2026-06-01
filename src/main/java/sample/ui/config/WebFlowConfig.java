@@ -19,13 +19,7 @@ import sample.ui.flow.UsersFlowHandler;
 public class WebFlowConfig extends AbstractFlowConfiguration {
 
 	@Autowired
-	private WebMvcConfig webMvcConfig;
-
-	@Autowired
 	private List<ViewResolver> viewResolvers;
-
-	// @Autowired
-	// private MvcViewFactoryCreator mvcViewFactoryCreator;
 
 	@Bean
 	public FlowExecutor flowExecutor() {
@@ -42,24 +36,16 @@ public class WebFlowConfig extends AbstractFlowConfiguration {
 	@Bean
 	public FlowBuilderServices flowBuilderServices() {
 		return getFlowBuilderServicesBuilder().setViewFactoryCreator(mvcViewFactoryCreator())
-				// .setValidator(validator())
 				.setDevelopmentMode(true).build();
 	}
 
 	@Bean
 	public MvcViewFactoryCreator mvcViewFactoryCreator() {
-		viewResolvers.add(this.webMvcConfig.ajaxThymeleafViewResolver());
-
 		MvcViewFactoryCreator factoryCreator = new MvcViewFactoryCreator();
 		factoryCreator.setViewResolvers(viewResolvers);
 		factoryCreator.setUseSpringBeanBinding(true);
 		return factoryCreator;
 	}
-
-	// @Bean
-	// public LocalValidatorFactoryBean validator() {
-	// return new LocalValidatorFactoryBean();
-	// }
 
 	@Bean(name = "users/createUser")
 	public UsersFlowHandler usersFlowHandler() {
