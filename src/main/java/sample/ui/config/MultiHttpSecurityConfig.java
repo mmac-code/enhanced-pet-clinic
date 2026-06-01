@@ -21,14 +21,14 @@ import javax.sql.DataSource;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.context.embedded.ServletListenerRegistrationBean;
+import org.springframework.boot.web.servlet.ServletListenerRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
-import org.springframework.security.config.annotation.authentication.configurers.GlobalAuthenticationConfigurerAdapter;
+import org.springframework.security.config.annotation.authentication.configuration.GlobalAuthenticationConfigurerAdapter;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.builders.WebSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -103,8 +103,7 @@ public class MultiHttpSecurityConfig {
 
 		@Bean
 		public RememberMeServices getRememberMeServices() {
-			JdbcUserDetailsManager jdbcUserDetailsManager = new JdbcUserDetailsManager();
-			jdbcUserDetailsManager.setDataSource(dataSource);
+			JdbcUserDetailsManager jdbcUserDetailsManager = new JdbcUserDetailsManager(dataSource);
 
 			JdbcTokenRepositoryImpl jdbcTokenRepositoryImpl = new JdbcTokenRepositoryImpl();
 			jdbcTokenRepositoryImpl.setDataSource(dataSource);
@@ -130,8 +129,7 @@ public class MultiHttpSecurityConfig {
 					"inner join authorities on user_authorities.authority_id = authorities.id " +
 					"where username = ?";
 
-			JdbcUserDetailsManager userDetailsService = new JdbcUserDetailsManager();
-			userDetailsService.setDataSource(dataSource);
+			JdbcUserDetailsManager userDetailsService = new JdbcUserDetailsManager(dataSource);
 			userDetailsService.setAuthoritiesByUsernameQuery(authoritiesByUsernameQuery);
 			PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
@@ -284,9 +282,8 @@ public class MultiHttpSecurityConfig {
 		}
 	}
 
-	// Register HttpSessionEventPublisher
 	@Bean
 	public static ServletListenerRegistrationBean<HttpSessionEventPublisher> httpSessionEventPublisher() {
-		return new ServletListenerRegistrationBean<HttpSessionEventPublisher>(new HttpSessionEventPublisher());
+		return new ServletListenerRegistrationBean<>(new HttpSessionEventPublisher());
 	}
 }

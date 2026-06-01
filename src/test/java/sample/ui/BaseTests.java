@@ -1,8 +1,8 @@
 package sample.ui;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.net.URI;
 import java.util.Arrays;
@@ -11,10 +11,10 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.apache.commons.lang3.StringUtils;
-import org.junit.Before;
+import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.test.TestRestTemplate;
+import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.HttpEntity;
@@ -33,7 +33,7 @@ public class BaseTests {
 	@Autowired
 	private MessageSource messageSource;
 
-	@Value("${local.server.port}")
+	@LocalServerPort
 	protected int port;
 
 	protected String csrfValue = null;
@@ -44,7 +44,7 @@ public class BaseTests {
 		return messageSource.getMessage(key, new Object[0], locale);
 	}
 
-	@Before
+	@BeforeEach
 	public void setUpHeaders() {
 		httpHeaders = new HttpHeaders();
 		httpHeaders.setAccept(Arrays.asList(MediaType.TEXT_HTML));
@@ -81,7 +81,7 @@ public class BaseTests {
 			page = sendRequest(page.getHeaders().getLocation(), HttpMethod.POST);
 		}
 		String body = page.getBody();
-		assertNotNull("Body was null", body);
+		assertNotNull(body, "Body was null");
 
 		httpHeaders.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
 
@@ -93,7 +93,7 @@ public class BaseTests {
 		page = sendRequest("http://localhost:" + this.port + "/login", HttpMethod.POST, form);
 
 		assertEquals(HttpStatus.FOUND, page.getStatusCode());
-		assertTrue("Login redirected to error page.", !page.getHeaders().getLocation().toString().contains("error"));
+		assertTrue(!page.getHeaders().getLocation().toString().contains("error"), "Login redirected to error page.");
 
 		return page;
 	}
