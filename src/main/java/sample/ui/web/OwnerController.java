@@ -83,10 +83,10 @@ public class OwnerController {
 
 	@RequestMapping(method = RequestMethod.GET)
 	public ModelAndView showOwners(Model model) {
-		return new ModelAndView("redirect:/owners/list.html", model.asMap());
+		return new ModelAndView("redirect:/owners/list", model.asMap());
 	}
 
-	@RequestMapping(value = "/list", method = RequestMethod.GET)
+	@RequestMapping(value = { "/list", "/list.html" }, method = RequestMethod.GET)
 	public String processFindForm(Owner owner, BindingResult result, Model model, HttpSession session) {
 		Collection<Owner> results = null;
 
