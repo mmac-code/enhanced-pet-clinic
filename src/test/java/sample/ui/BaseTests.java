@@ -13,8 +13,8 @@ import java.util.regex.Pattern;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.Before;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.test.TestRestTemplate;
+import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.HttpEntity;
@@ -33,7 +33,7 @@ public class BaseTests {
 	@Autowired
 	private MessageSource messageSource;
 
-	@Value("${local.server.port}")
+	@LocalServerPort
 	protected int port;
 
 	protected String csrfValue = null;
@@ -74,11 +74,13 @@ public class BaseTests {
 	protected ResponseEntity<String> executeLogin(String username, String password) throws Exception {
 		String url = "http://localhost:" + this.port + "/login";
 
+		httpHeaders = new HttpHeaders();
+		httpHeaders.setAccept(Arrays.asList(MediaType.TEXT_HTML));
 		ResponseEntity<String> page = sendRequest(url, HttpMethod.GET);
 		saveCSRFAndCookieValues(page);
 
 		if (page.getStatusCode() == HttpStatus.FOUND) {
-			page = sendRequest(page.getHeaders().getLocation(), HttpMethod.POST);
+			page = sendRequest(page.getHeaders().getLocation(), HttpMethod.GET);
 		}
 		String body = page.getBody();
 		assertNotNull("Body was null", body);
@@ -149,8 +151,18 @@ public class BaseTests {
 		return page;
 	}
 
-	protected ResponseEntity<String> sendRequest(String url, HttpMethod method, MultiValueMap<String, String> form) {
+	protected ResponseEntity<String> sendRequest(String url, HttpMethod method,
+			MultiValueMap<String, String> form) {
 		ResponseEntity<String> page = new TestRestTemplate().exchange(url, method,
+				new HttpEntity<MultiValueMap<String, String>>(form, httpHeaders), String.class);
+		saveCSRFAndCookieValues(page);
+
+		return page;
+	}
+
+	protected ResponseEntity<String> sendRequest(URI uri, HttpMethod method,
+			MultiValueMap<String, String> form) {
+		ResponseEntity<String> page = new TestRestTemplate().exchange(uri, method,
 				new HttpEntity<MultiValueMap<String, String>>(form, httpHeaders), String.class);
 		saveCSRFAndCookieValues(page);
 

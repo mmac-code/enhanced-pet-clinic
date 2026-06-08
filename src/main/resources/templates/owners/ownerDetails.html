@@ -1,22 +1,14 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-	  xmlns:ddl="http://www.thymeleaf.org/dandelion"
-	  xmlns:dt="http://github.com/dandelion/datatables"
-	  ddl:bundle-includes="bootstrap3"
 	  lang="en">
-
 	<head th:replace="fragments/headTag :: headTag"><!-- REPLACE BEFORE COMMITTING --></head>
-
 	<body role="document">
 		<div th:include="fragments/navBar" th:remove="tag">REPLACE BEFORE COMMITTING</div>
-
 		<div class="container">
 			<div class="starter-template">
 				<h2>Owner Information</h2>
 			</div>
-
 			<div role="alert" th:if="${statusMessage}" th:class="'alert ' + ${statusMessageClass}?: 'alert-info'" th:text="${statusMessage}"></div>
-
 			<table class="table table-striped">
 				<tr>
 					<th class="col-sm-1">Name</th>
@@ -44,13 +36,10 @@
 					</td>
 				</tr>
 			</table>
-
 			<div class="starter-template">
 				<h2>Pets and Visits</h2>
-
 				<a class="btn btn-sm btn-success pull-right" href="../pets/petForm.html" th:href="@{|${owner.id}/pets/new.html|}">Add New Pet</a>
 				<br/><br/>
-
 				<table class="table">
 					<tr th:each="pet : ${owner.pets}">
 						<td>
@@ -94,8 +83,6 @@
 				</table>
 			</div>
 		</div>
-
 		<table th:replace="fragments/footer :: footer" class="footer">REPLACE BEFORE COMMITTING</table>
 	</body>
-
 </html>
