@@ -43,10 +43,10 @@ public class VetController {
 
 	@RequestMapping(method = RequestMethod.GET)
 	public ModelAndView showVets(Model model) {
-		return new ModelAndView("redirect:/vets/list.html", model.asMap());
+		return new ModelAndView("redirect:/vets/list", model.asMap());
 	}
 
-	@RequestMapping(value = "/list", method = RequestMethod.GET)
+	@RequestMapping(value = { "/list", "/list.html" }, method = RequestMethod.GET)
 	public String showVetList(Model model) {
 		// Here we are returning an object of type 'Vets' rather than a
 		// collection of Vet objects so it is simpler for Object-Xml mapping
