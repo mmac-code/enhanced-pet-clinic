@@ -19,7 +19,7 @@ import java.util.Calendar;
 
 import javax.persistence.Column;
 
-import org.hibernate.validator.constraints.NotEmpty;
+import javax.validation.constraints.NotEmpty;
 
 import lombok.Data;
 import lombok.EqualsAndHashCode;
