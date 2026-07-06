@@ -46,7 +46,7 @@ public interface PetTypeRepository extends Repository<PetType, Long> {
 	 */
 	List<PetType> findAll() throws DataAccessException;
 
-	PetType findOne(Long id) throws DataAccessException;
+	PetType findById(long id) throws DataAccessException;
 
 	void save(PetType pet) throws DataAccessException;
 }
