@@ -10,11 +10,13 @@ import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import java.io.IOException;
+import java.net.HttpURLConnection;
+
 import org.apache.commons.lang3.StringUtils;
 import org.junit.Before;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.test.TestRestTemplate;
+import org.springframework.boot.web.server.LocalServerPort;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.HttpEntity;
@@ -23,8 +25,11 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
+import org.springframework.web.client.DefaultResponseErrorHandler;
+import org.springframework.web.client.RestTemplate;
 
 public class BaseTests {
 	protected static final String FORM_ACTION_PATTERN = "<form [^>]*action=\"([^\"]+).*";
@@ -33,11 +38,30 @@ public class BaseTests {
 	@Autowired
 	private MessageSource messageSource;
 
-	@Value("${local.server.port}")
+	@LocalServerPort
 	protected int port;
 
 	protected String csrfValue = null;
 	protected HttpHeaders httpHeaders = null;
+
+	private RestTemplate restTemplate;
+
+	{
+		SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory() {
+			@Override
+			protected void prepareConnection(HttpURLConnection connection, String httpMethod) throws IOException {
+				super.prepareConnection(connection, httpMethod);
+				connection.setInstanceFollowRedirects(false);
+			}
+		};
+		restTemplate = new RestTemplate(factory);
+		restTemplate.setErrorHandler(new DefaultResponseErrorHandler() {
+			@Override
+			public boolean hasError(org.springframework.http.client.ClientHttpResponse response) throws IOException {
+				return response.getStatusCode().is5xxServerError();
+			}
+		});
+	}
 
 	public String getMessageBundleText(String key) {
 		Locale locale = LocaleContextHolder.getLocale();
@@ -51,21 +75,21 @@ public class BaseTests {
 	}
 
 	protected ResponseEntity<String> getPage(String url) {
-		ResponseEntity<String> page = new TestRestTemplate().exchange(url, HttpMethod.GET,
+		ResponseEntity<String> page = restTemplate.exchange(url, HttpMethod.GET,
 				new HttpEntity<Void>(httpHeaders), String.class);
 		saveCSRFAndCookieValues(page);
 		return page;
 	}
 
 	protected ResponseEntity<String> getPage(URI uri) {
-		ResponseEntity<String> page = new TestRestTemplate().exchange(uri, HttpMethod.GET,
+		ResponseEntity<String> page = restTemplate.exchange(uri, HttpMethod.GET,
 				new HttpEntity<Void>(httpHeaders), String.class);
 		saveCSRFAndCookieValues(page);
 		return page;
 	}
 
 	protected ResponseEntity<String> postPage(String formAction, MultiValueMap<String, String> form) {
-		ResponseEntity<String> page = new TestRestTemplate().exchange("http://localhost:" + this.port + formAction,
+		ResponseEntity<String> page = restTemplate.exchange("http://localhost:" + this.port + formAction,
 				HttpMethod.POST, new HttpEntity<MultiValueMap<String, String>>(form, httpHeaders), String.class);
 		saveCSRFAndCookieValues(page);
 		return page;
@@ -134,7 +158,7 @@ public class BaseTests {
 	}
 
 	protected ResponseEntity<String> sendRequest(URI uri, HttpMethod method) {
-		ResponseEntity<String> page = new TestRestTemplate().exchange(uri, method, new HttpEntity<Void>(httpHeaders),
+		ResponseEntity<String> page = restTemplate.exchange(uri, method, new HttpEntity<Void>(httpHeaders),
 				String.class);
 		saveCSRFAndCookieValues(page);
 
@@ -142,7 +166,7 @@ public class BaseTests {
 	}
 
 	protected ResponseEntity<String> sendRequest(String url, HttpMethod method) {
-		ResponseEntity<String> page = new TestRestTemplate().exchange(url, method, new HttpEntity<Void>(httpHeaders),
+		ResponseEntity<String> page = restTemplate.exchange(url, method, new HttpEntity<Void>(httpHeaders),
 				String.class);
 		saveCSRFAndCookieValues(page);
 
@@ -150,7 +174,7 @@ public class BaseTests {
 	}
 
 	protected ResponseEntity<String> sendRequest(String url, HttpMethod method, MultiValueMap<String, String> form) {
-		ResponseEntity<String> page = new TestRestTemplate().exchange(url, method,
+		ResponseEntity<String> page = restTemplate.exchange(url, method,
 				new HttpEntity<MultiValueMap<String, String>>(form, httpHeaders), String.class);
 		saveCSRFAndCookieValues(page);
 
