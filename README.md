@@ -30,14 +30,6 @@ You can then access the sample here: [http://localhost:8080/](http://localhost:8
 
 Logins are found in [data.sql](src/main/resources/data.sql). Passwords are the same as the user name.
 
-## Spring Boot Remote Shell
-
-To access this application via SSH, use the username sshuser with password sshpassword on port 2000.
-
-Example: ssh -p 2000 sshuser@localhost
-
-Type help for a list of commands. See [http://docs.spring.io/spring-boot/docs/current/reference/htmlsingle/#production-ready-remote-shell](Monitoring and management using a remote shell).
-
 ### Use of Profiles
 
 For the sake of simplicity, there are 3 profiles:
