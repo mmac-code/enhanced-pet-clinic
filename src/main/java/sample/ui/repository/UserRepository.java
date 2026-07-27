@@ -97,13 +97,13 @@ public interface UserRepository extends Repository<User, Long> {
 	 *            the <code>User</code> to save
 	 * @see BaseEntity#isNew
 	 */
-	User delete(User user) throws DataAccessException;
+	void delete(User user) throws DataAccessException;
 
 	/**
 	 *
 	 * @param primaryKey
 	 * @return
 	 */
-	boolean exists(Long userId) throws DataAccessException;
+	boolean existsById(Long userId) throws DataAccessException;
 
 }

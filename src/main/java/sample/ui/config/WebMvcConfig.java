@@ -16,21 +16,20 @@
 package sample.ui.config;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.context.embedded.FilterRegistrationBean;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.core.Ordered;
 import org.springframework.oxm.jaxb.Jaxb2Marshaller;
 import org.springframework.web.filter.HiddenHttpMethodFilter;
 import org.springframework.web.servlet.ViewResolver;
 import org.springframework.web.servlet.config.annotation.ContentNegotiationConfigurer;
+import org.springframework.web.servlet.config.annotation.PathMatchConfigurer;
 import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
-import org.springframework.web.servlet.config.annotation.WebMvcConfigurerAdapter;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import org.springframework.webflow.mvc.servlet.FlowHandlerAdapter;
 import org.springframework.webflow.mvc.servlet.FlowHandlerMapping;
-import org.thymeleaf.spring4.SpringTemplateEngine;
-import org.thymeleaf.spring4.view.AjaxThymeleafViewResolver;
-import org.thymeleaf.spring4.view.FlowAjaxThymeleafView;
 
 import sample.ui.model.Vets;
 import sample.ui.view.XmlViewResolver;
@@ -41,13 +40,11 @@ import sample.ui.view.XmlViewResolver;
  * @author Arnaldo Piccinelli
  */
 @Configuration
-public class WebMvcConfig extends WebMvcConfigurerAdapter {
+public class WebMvcConfig implements WebMvcConfigurer {
 
+	@Lazy
 	@Autowired
 	private WebFlowConfig webFlowConfig;
-
-	@Autowired
-	private SpringTemplateEngine springTemplateEngine;
 
 	@Override
 	public void addViewControllers(ViewControllerRegistry registry) {
@@ -56,7 +53,21 @@ public class WebMvcConfig extends WebMvcConfigurerAdapter {
 		registry.setOrder(Ordered.HIGHEST_PRECEDENCE);
 	}
 
+	/**
+	 * The application addresses its pages and their XML/Atom representations by
+	 * file extension (/vets/list.html, /vets/list.xml, /vets/list.atom), so
+	 * suffix matching and path extension content negotiation stay enabled. Both
+	 * are deprecated and are removed in Spring Framework 6, so moving on to
+	 * Spring Boot 3 requires reworking those URLs.
+	 */
 	@Override
+	@SuppressWarnings("deprecation")
+	public void configurePathMatch(PathMatchConfigurer configurer) {
+		configurer.setUseSuffixPatternMatch(true);
+	}
+
+	@Override
+	@SuppressWarnings("deprecation")
 	public void configureContentNegotiation(ContentNegotiationConfigurer configurer) {
 		configurer.favorPathExtension(true).favorParameter(true);
 	}
@@ -69,8 +80,8 @@ public class WebMvcConfig extends WebMvcConfigurerAdapter {
 	}
 
 	@Bean
-	public FilterRegistrationBean hiddenFilterRegistrationBean() {
-		return new FilterRegistrationBean(new HiddenHttpMethodFilter());
+	public FilterRegistrationBean<HiddenHttpMethodFilter> hiddenFilterRegistrationBean() {
+		return new FilterRegistrationBean<>(new HiddenHttpMethodFilter());
 	}
 
 	@Bean
@@ -87,13 +98,5 @@ public class WebMvcConfig extends WebMvcConfigurerAdapter {
 		handlerAdapter.setFlowExecutor(this.webFlowConfig.flowExecutor());
 		handlerAdapter.setSaveOutputToFlashScopeOnRedirect(true);
 		return handlerAdapter;
-	}
-
-	@Bean
-	public AjaxThymeleafViewResolver ajaxThymeleafViewResolver() {
-		AjaxThymeleafViewResolver viewResolver = new AjaxThymeleafViewResolver();
-		viewResolver.setViewClass(FlowAjaxThymeleafView.class);
-		viewResolver.setTemplateEngine(springTemplateEngine);
-		return viewResolver;
 	}
 }
