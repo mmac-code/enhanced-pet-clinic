@@ -16,22 +16,18 @@
 
 package sample.ui;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.apache.commons.lang3.StringUtils;
-import org.junit.After;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.springframework.boot.test.IntegrationTest;
-import org.springframework.boot.test.SpringApplicationConfiguration;
-import org.springframework.boot.test.TestRestTemplate;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
-import org.springframework.test.context.web.WebAppConfiguration;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 
@@ -41,13 +37,10 @@ import org.springframework.util.MultiValueMap;
  * @author Dave Syer
  * @author Arnaldo Piccinelli
  */
-@RunWith(SpringJUnit4ClassRunner.class)
-@SpringApplicationConfiguration(classes = SampleWebUiApplication.class)
-@WebAppConfiguration
-@IntegrationTest("server.port:0")
+@SpringBootTest(classes = SampleWebUiApplication.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 public class SampleWebUiApplicationTests extends BaseTests {
 
-	@After
+	@AfterEach
 	public void cleanSession() throws Exception {
 		ResponseEntity<String> page = sendRequest("http://localhost:" + this.port, HttpMethod.GET);
 
@@ -72,10 +65,10 @@ public class SampleWebUiApplicationTests extends BaseTests {
 		ResponseEntity<String> page = sendRequest("http://localhost:" + this.port, HttpMethod.GET);
 
 		assertEquals(HttpStatus.OK, page.getStatusCode());
-		assertTrue("Wrong body (title doesn't match):\n" + page.getBody(),
-				page.getBody().contains(getMessageBundleText("app.title")));
-		assertTrue("Wrong body (did not find heading):\n" + page.getBody(),
-				page.getBody().contains(getMessageBundleText("welcome")));
+		assertTrue(page.getBody().contains(getMessageBundleText("app.title")),
+				"Wrong body (title doesn't match):\n" + page.getBody());
+		assertTrue(page.getBody().contains(getMessageBundleText("welcome")),
+				"Wrong body (did not find heading):\n" + page.getBody());
 	}
 
 	@Test
@@ -83,7 +76,7 @@ public class SampleWebUiApplicationTests extends BaseTests {
 		ResponseEntity<String> page = sendRequest("http://localhost:" + this.port + "/login", HttpMethod.GET);
 
 		assertEquals(HttpStatus.OK, page.getStatusCode());
-		assertTrue("Wrong content:\n" + page.getBody(), page.getBody().contains("_csrf"));
+		assertTrue(page.getBody().contains("_csrf"), "Wrong content:\n" + page.getBody());
 	}
 
 	@Test
@@ -100,27 +93,27 @@ public class SampleWebUiApplicationTests extends BaseTests {
 		assertEquals(HttpStatus.OK, page.getStatusCode());
 
 		String body = page.getBody();
-		assertNotNull("Page body is null.", body);
-		assertTrue("Wrong page", body.contains("<h2>Veterinarians</h2>"));
+		assertNotNull(body, "Page body is null.");
+		assertTrue(body.contains("<h2>Veterinarians</h2>"), "Wrong page");
 
 		String vetList = body.substring(body.indexOf("<tbody>"));
 		vetList = vetList.substring(0, vetList.indexOf("</tbody>"));
-		assertTrue("Missing expected data.", StringUtils.countMatches(vetList, "<tr>") == 6);
+		assertTrue(StringUtils.countMatches(vetList, "<tr>") == 6, "Missing expected data.");
 	}
 
 	@Test
 	public void testCreateUserAndLogin() throws Exception {
 		ResponseEntity<String> page = getPage("http://localhost:" + this.port + "/users");
 
-		assertTrue("Client or server error.",
-				!page.getStatusCode().is4xxClientError() && !page.getStatusCode().is5xxServerError());
+		assertTrue(!page.getStatusCode().is4xxClientError() && !page.getStatusCode().is5xxServerError(),
+				"Client or server error.");
 
 		if (page.getStatusCode() == HttpStatus.FOUND) {
 			page = getPage(page.getHeaders().getLocation());
 		}
 
 		String body = page.getBody();
-		assertNotNull("Body was null", body);
+		assertNotNull(body, "Body was null");
 
 		String username = "newuser";
 		String password = "password";
@@ -145,8 +138,8 @@ public class SampleWebUiApplicationTests extends BaseTests {
 
 		assertEquals(HttpStatus.OK, page.getStatusCode());
 		body = page.getBody();
-		assertNotNull("Body was null", body);
-		assertTrue("User not created:\n" + body, body.contains("User " + username + " saved"));
+		assertNotNull(body, "Body was null");
+		assertTrue(body.contains("User " + username + " saved"), "User not created:\n" + body);
 
 		executeLogin(username, password);
 	}
@@ -156,6 +149,6 @@ public class SampleWebUiApplicationTests extends BaseTests {
 		ResponseEntity<String> entity = new TestRestTemplate()
 				.getForEntity("http://localhost:" + this.port + "/css/main.css", String.class);
 		assertEquals(HttpStatus.OK, entity.getStatusCode());
-		assertTrue("Wrong body:\n" + entity.getBody(), entity.getBody().contains("body"));
+		assertTrue(entity.getBody().contains("body"), "Wrong body:\n" + entity.getBody());
 	}
 }
