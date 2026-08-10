@@ -15,8 +15,7 @@
  */
 package sample.ui.config;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.context.embedded.FilterRegistrationBean;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
@@ -24,13 +23,13 @@ import org.springframework.oxm.jaxb.Jaxb2Marshaller;
 import org.springframework.web.filter.HiddenHttpMethodFilter;
 import org.springframework.web.servlet.ViewResolver;
 import org.springframework.web.servlet.config.annotation.ContentNegotiationConfigurer;
+import org.springframework.web.servlet.config.annotation.PathMatchConfigurer;
 import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
-import org.springframework.web.servlet.config.annotation.WebMvcConfigurerAdapter;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import org.springframework.webflow.definition.registry.FlowDefinitionRegistry;
+import org.springframework.webflow.executor.FlowExecutor;
 import org.springframework.webflow.mvc.servlet.FlowHandlerAdapter;
 import org.springframework.webflow.mvc.servlet.FlowHandlerMapping;
-import org.thymeleaf.spring4.SpringTemplateEngine;
-import org.thymeleaf.spring4.view.AjaxThymeleafViewResolver;
-import org.thymeleaf.spring4.view.FlowAjaxThymeleafView;
 
 import sample.ui.model.Vets;
 import sample.ui.view.XmlViewResolver;
@@ -41,13 +40,7 @@ import sample.ui.view.XmlViewResolver;
  * @author Arnaldo Piccinelli
  */
 @Configuration
-public class WebMvcConfig extends WebMvcConfigurerAdapter {
-
-	@Autowired
-	private WebFlowConfig webFlowConfig;
-
-	@Autowired
-	private SpringTemplateEngine springTemplateEngine;
+public class WebMvcConfig implements WebMvcConfigurer {
 
 	@Override
 	public void addViewControllers(ViewControllerRegistry registry) {
@@ -56,9 +49,20 @@ public class WebMvcConfig extends WebMvcConfigurerAdapter {
 		registry.setOrder(Ordered.HIGHEST_PRECEDENCE);
 	}
 
+	@SuppressWarnings("deprecation")
 	@Override
 	public void configureContentNegotiation(ContentNegotiationConfigurer configurer) {
 		configurer.favorPathExtension(true).favorParameter(true);
+	}
+
+	/**
+	 * Suffix pattern matching is off by default since Spring Framework 5.3, but
+	 * the ".html", ".xml" and ".atom" URLs of this application rely on it.
+	 */
+	@SuppressWarnings("deprecation")
+	@Override
+	public void configurePathMatch(PathMatchConfigurer configurer) {
+		configurer.setUseSuffixPatternMatch(true);
 	}
 
 	@Bean(name = "marshallingXmlViewResolver")
@@ -69,31 +73,23 @@ public class WebMvcConfig extends WebMvcConfigurerAdapter {
 	}
 
 	@Bean
-	public FilterRegistrationBean hiddenFilterRegistrationBean() {
-		return new FilterRegistrationBean(new HiddenHttpMethodFilter());
+	public FilterRegistrationBean<HiddenHttpMethodFilter> hiddenFilterRegistrationBean() {
+		return new FilterRegistrationBean<>(new HiddenHttpMethodFilter());
 	}
 
 	@Bean
-	public FlowHandlerMapping flowHandlerMapping() {
+	public FlowHandlerMapping flowHandlerMapping(FlowDefinitionRegistry flowRegistry) {
 		FlowHandlerMapping handlerMapping = new FlowHandlerMapping();
 		handlerMapping.setOrder(-1);
-		handlerMapping.setFlowRegistry(this.webFlowConfig.flowRegistry());
+		handlerMapping.setFlowRegistry(flowRegistry);
 		return handlerMapping;
 	}
 
 	@Bean
-	public FlowHandlerAdapter flowHandlerAdapter() {
+	public FlowHandlerAdapter flowHandlerAdapter(FlowExecutor flowExecutor) {
 		FlowHandlerAdapter handlerAdapter = new FlowHandlerAdapter();
-		handlerAdapter.setFlowExecutor(this.webFlowConfig.flowExecutor());
+		handlerAdapter.setFlowExecutor(flowExecutor);
 		handlerAdapter.setSaveOutputToFlashScopeOnRedirect(true);
 		return handlerAdapter;
-	}
-
-	@Bean
-	public AjaxThymeleafViewResolver ajaxThymeleafViewResolver() {
-		AjaxThymeleafViewResolver viewResolver = new AjaxThymeleafViewResolver();
-		viewResolver.setViewClass(FlowAjaxThymeleafView.class);
-		viewResolver.setTemplateEngine(springTemplateEngine);
-		return viewResolver;
 	}
 }

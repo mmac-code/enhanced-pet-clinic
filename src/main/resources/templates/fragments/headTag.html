@@ -7,7 +7,15 @@
 
 	<title th:text="#{app.title}">App Title</title>
 
+	<link th:href="@{/webjars/bootstrap/3.3.6/css/bootstrap.min.css}" rel="stylesheet" />
+	<link th:href="@{/webjars/jquery-ui-themes/1.11.4/overcast/jquery-ui.min.css}" rel="stylesheet" />
+	<link th:href="@{/webjars/datatables/1.10.11/css/jquery.dataTables.min.css}" rel="stylesheet" />
 	<link href="css/main.css" th:href="@{/css/main.css}" rel="stylesheet" />
+
+	<script th:src="@{/webjars/jquery/2.2.2/jquery.min.js}"></script>
+	<script th:src="@{/webjars/jquery-ui/1.11.4/jquery-ui.min.js}"></script>
+	<script th:src="@{/webjars/bootstrap/3.3.6/js/bootstrap.min.js}"></script>
+	<script th:src="@{/webjars/datatables/1.10.11/js/jquery.dataTables.min.js}"></script>
 
 	<!-- HTML5 shim and Respond.js IE8 support of HTML5 elements and media queries -->
 	<!--[if lt IE 9]>
