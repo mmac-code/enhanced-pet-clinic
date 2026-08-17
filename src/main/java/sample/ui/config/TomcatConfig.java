@@ -22,9 +22,9 @@ import java.io.IOException;
 import org.apache.catalina.connector.Connector;
 import org.apache.coyote.http11.Http11NioProtocol;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.context.embedded.EmbeddedServletContainerFactory;
-import org.springframework.boot.context.embedded.tomcat.TomcatEmbeddedServletContainerFactory;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.web.embedded.tomcat.TomcatServletWebServerFactory;
+import org.springframework.boot.web.server.WebServerFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
@@ -60,8 +60,8 @@ public class TomcatConfig {
 		private int tlsPort;
 
 		@Bean
-		public EmbeddedServletContainerFactory getServletContainer() {
-			TomcatEmbeddedServletContainerFactory tomcat = new TomcatEmbeddedServletContainerFactory();
+		public WebServerFactory getServletContainer() {
+			TomcatServletWebServerFactory tomcat = new TomcatServletWebServerFactory();
 			tomcat.addAdditionalTomcatConnectors(createSslConnector());
 			return tomcat;
 		}
