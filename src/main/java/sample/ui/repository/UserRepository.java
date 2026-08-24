@@ -104,6 +104,6 @@ public interface UserRepository extends Repository<User, Long> {
 	 * @param primaryKey
 	 * @return
 	 */
-	boolean exists(Long userId) throws DataAccessException;
+	boolean existsById(Long userId) throws DataAccessException;
 
 }
